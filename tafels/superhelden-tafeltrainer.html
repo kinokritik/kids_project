@@ -1,0 +1,2485 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tafels">
+<meta name="theme-color" content="#ff4d8d">
+<title>Superhelden Tafeltrainer</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bangers&family=Fredoka:wght@400;500;600;700&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --yellow: #ffd60a; --pink: #ff4d8d; --blue: #4dabf7;
+    --green: #51cf66; --purple: #9775fa; --orange: #ff922b;
+    --red: #ff5252; --dark: #1a1a2e; --paper: #fff8e7;
+  }
+  body {
+    font-family: 'Fredoka', sans-serif;
+    background: linear-gradient(135deg, #ffd60a 0%, #ff4d8d 50%, #9775fa 100%);
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 16px; overflow-x: hidden;
+  }
+  body::before {
+    content: ''; position: fixed; inset: 0;
+    background-image:
+      radial-gradient(circle at 10% 20%, var(--yellow) 0%, transparent 8%),
+      radial-gradient(circle at 90% 30%, var(--blue) 0%, transparent 8%),
+      radial-gradient(circle at 20% 80%, var(--green) 0%, transparent 8%),
+      radial-gradient(circle at 80% 90%, var(--orange) 0%, transparent 8%);
+    opacity: 0.3; z-index: 0; pointer-events: none;
+  }
+  .scherm {
+    background: var(--paper); border: 5px solid var(--dark); border-radius: 20px;
+    padding: 30px 24px; max-width: 500px; width: 100%;
+    box-shadow: 10px 10px 0 var(--dark); position: relative; z-index: 1;
+    display: none; animation: bounceIn 0.4s ease;
+  }
+  .scherm.active { display: block; }
+  @keyframes bounceIn {
+    0% { transform: scale(0.7); opacity: 0; }
+    60% { transform: scale(1.05); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .hero-image { text-align: center; margin-bottom: 16px; }
+  .hero-emoji { font-size: 4.5rem; display: inline-block; animation: float 2s ease-in-out infinite; }
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(-5deg); }
+    50% { transform: translateY(-10px) rotate(5deg); }
+  }
+  .titel {
+    font-family: 'Bangers', cursive; font-size: 2.8rem; text-align: center;
+    color: var(--pink); -webkit-text-stroke: 3px var(--dark);
+    line-height: 1; letter-spacing: 0.05em; margin-bottom: 8px; transform: rotate(-2deg);
+  }
+  .ondertitel {
+    font-family: 'Bangers', cursive; font-size: 1.3rem; text-align: center;
+    color: var(--blue); -webkit-text-stroke: 2px var(--dark);
+    margin-bottom: 20px; transform: rotate(1deg);
+  }
+  .info-box {
+    background: white; border: 3px solid var(--dark); border-radius: 12px;
+    padding: 14px; margin-bottom: 20px; box-shadow: 4px 4px 0 var(--dark);
+    font-family: 'Fredoka', sans-serif; font-size: 1rem;
+    text-align: center; line-height: 1.4;
+  }
+  .info-box strong { color: var(--pink); font-weight: 700; }
+  .go-knop {
+    display: block; width: 100%; font-family: 'Bangers', cursive;
+    font-size: 2.2rem; color: white; -webkit-text-stroke: 2px var(--dark);
+    background: var(--pink); border: 4px solid var(--dark);
+    border-radius: 16px; padding: 14px; cursor: pointer;
+    letter-spacing: 0.1em; box-shadow: 6px 6px 0 var(--dark);
+    transition: all 0.1s;
+  }
+  .go-knop:hover { background: var(--yellow); transform: translate(-2px, -2px); box-shadow: 8px 8px 0 var(--dark); }
+  .go-knop:active { transform: translate(6px, 6px); box-shadow: none; }
+  .label {
+    font-family: 'Bangers', cursive; font-size: 1.6rem; text-align: center;
+    color: var(--purple); -webkit-text-stroke: 2px var(--dark); margin-bottom: 12px;
+  }
+  .naam-input {
+    width: 100%; font-family: 'Bangers', cursive; font-size: 1.8rem;
+    text-align: center; padding: 12px; border: 4px solid var(--dark);
+    border-radius: 16px; background: white; color: var(--pink);
+    -webkit-text-stroke: 1px var(--dark); outline: none;
+    margin-bottom: 16px;
+  }
+  .naam-input:focus { border-color: var(--pink); box-shadow: 4px 4px 0 var(--pink); }
+
+  /* TRAAGSTE SOMMEN LIJST */
+  .traag-lijst {
+    background: white;
+    border: 3px solid var(--dark);
+    border-radius: 12px;
+    padding: 8px;
+    margin-bottom: 16px;
+    box-shadow: 4px 4px 0 var(--dark);
+  }
+  .traag-rij {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-bottom: 1px dashed rgba(0,0,0,0.15);
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+  }
+  .traag-rij:last-child { border-bottom: none; }
+  .traag-rang {
+    font-family: 'Bangers', cursive;
+    font-size: 1.3rem;
+    color: var(--pink);
+    -webkit-text-stroke: 1px var(--dark);
+    width: 32px;
+  }
+  .traag-som {
+    flex: 1;
+    font-size: 1.1rem;
+    color: var(--dark);
+  }
+  .traag-som .ans {
+    color: var(--green);
+    font-weight: 700;
+  }
+  .traag-tijd {
+    background: var(--blue);
+    color: white;
+    -webkit-text-stroke: 0.5px var(--dark);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    border: 2px solid var(--dark);
+    box-shadow: 2px 2px 0 var(--dark);
+  }
+  .traag-tijd.slow { background: var(--red); }
+  .traag-tijd.fout-icon::before { content: '❌ '; }
+
+  /* TRAINER SCHERM */
+  .top-balk {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 16px;
+    flex-wrap: nowrap;
+  }
+  .badge {
+    font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 0.95rem;
+    padding: 6px 10px; border: 2px solid var(--dark); border-radius: 999px;
+    background: white; letter-spacing: 0.05em;
+    box-shadow: 2px 2px 0 var(--dark);
+    white-space: nowrap;
+  }
+  .badge.over { background: var(--blue); color: white; -webkit-text-stroke: 1px var(--dark); }
+  .badge.goed { background: var(--green); color: white; -webkit-text-stroke: 1px var(--dark); }
+  .badge.fout { background: var(--red); color: white; -webkit-text-stroke: 1px var(--dark); }
+  .badge.snel { background: var(--yellow); color: var(--dark); }
+
+  .burger-inline {
+    margin-left: auto;
+    font-size: 1.4rem;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    background: var(--yellow);
+    border: 2px solid var(--dark);
+    border-radius: 10px;
+    box-shadow: 2px 2px 0 var(--dark);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--dark);
+  }
+
+  .progress-bar {
+    height: 10px; background: white; border: 2px solid var(--dark);
+    border-radius: 999px; overflow: hidden; margin-bottom: 20px;
+    box-shadow: 2px 2px 0 var(--dark);
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green) 0%, var(--yellow) 100%);
+    width: 0%; transition: width 0.5s ease;
+  }
+
+  .vraag-box {
+    position: relative; text-align: center; margin: 24px 0;
+  }
+  /* Per-vraag fluency-urgentie (groen → oranje → rood naar 3s) */
+  .vraag-box.urgentie {
+    border: 4px solid var(--green);
+    border-radius: 18px;
+    padding: 14px 8px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .vraag-box.urgentie.snel { border-color: var(--green); box-shadow: 0 0 0 4px rgba(81, 207, 102, 0.2); }
+  .vraag-box.urgentie.medium { border-color: var(--orange); box-shadow: 0 0 0 4px rgba(255, 146, 43, 0.2); }
+  .vraag-box.urgentie.laat { border-color: var(--red); box-shadow: 0 0 0 4px rgba(255, 82, 82, 0.25); animation: urgentPulse 0.6s ease-in-out infinite; }
+  /* Subtieler in Leren-modus */
+  .vraag-box.urgentie.subtle {
+    border-width: 3px;
+    padding: 10px 6px;
+  }
+  .vraag-box.urgentie.subtle.snel { border-color: rgba(81, 207, 102, 0.4); box-shadow: none; }
+  .vraag-box.urgentie.subtle.medium { border-color: rgba(255, 146, 43, 0.55); box-shadow: 0 0 0 2px rgba(255, 146, 43, 0.12); }
+  .vraag-box.urgentie.subtle.laat { border-color: rgba(255, 82, 82, 0.6); box-shadow: 0 0 0 2px rgba(255, 82, 82, 0.14); animation: none; }
+  @keyframes urgentPulse {
+    0%, 100% { box-shadow: 0 0 0 4px rgba(255, 82, 82, 0.25); }
+    50% { box-shadow: 0 0 0 8px rgba(255, 82, 82, 0.15); }
+  }
+  .vraag {
+    font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 4.5rem;
+    color: var(--dark); -webkit-text-stroke: 1px var(--pink);
+    line-height: 1; letter-spacing: 0.02em;
+  }
+  .vraag .op { color: var(--pink); }
+  .vraag .qm { color: var(--purple); }
+
+  .antwoord-wrapper {
+    position: relative;
+    margin-bottom: 16px;
+  }
+  .antwoord-display {
+    width: 100%; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 3rem;
+    text-align: center; padding: 20px 16px; border: 4px solid var(--dark);
+    border-radius: 16px; background: var(--yellow); color: var(--dark);
+    min-height: 80px;
+    box-shadow: 4px 4px 0 var(--dark);
+    display: flex; align-items: center; justify-content: center;
+    line-height: 1;
+    user-select: none;
+  }
+  .antwoord-display.placeholder { color: rgba(0,0,0,0.25); }
+  .antwoord-display.fout-vlash { animation: shake 0.4s; background: var(--red); color: white; }
+  .antwoord-display.goed-vlash { animation: pop 0.4s; background: var(--green); color: white; }
+  .antwoord-display.fout-wacht { background: var(--red); color: white; }
+
+  .retry-btn {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.8rem;
+    background: rgba(255,255,255,0.25);
+    border: 3px solid white;
+    border-radius: 12px;
+    padding: 6px 10px;
+    cursor: pointer;
+    line-height: 1;
+    transition: all 0.1s;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .retry-btn:active { transform: translateY(-50%) scale(0.9); }
+
+  /* TIP BOX */
+  .tip-box {
+    background: linear-gradient(135deg, #fff8e7 0%, #ffd60a 100%);
+    border: 3px solid var(--dark);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-top: 10px;
+    margin-bottom: 14px;
+    box-shadow: 4px 4px 0 var(--dark);
+    font-family: 'Fredoka', sans-serif;
+    font-size: 1rem;
+    line-height: 1.4;
+    color: var(--dark);
+    animation: tipPop 0.5s ease;
+    text-align: left;
+  }
+  .tip-box b {
+    color: var(--pink);
+    font-weight: 700;
+  }
+  .tip-box .tip-titel {
+    font-family: 'Bangers', cursive;
+    font-size: 1.3rem;
+    color: var(--purple);
+    -webkit-text-stroke: 1px var(--dark);
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+    display: block;
+  }
+  @keyframes tipPop {
+    0% { transform: scale(0.5) rotate(-3deg); opacity: 0; }
+    60% { transform: scale(1.05) rotate(1deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0); opacity: 1; }
+  }
+
+  /* OPTIE KNOPPEN (timer/aantal) */
+  .optie-knoppen {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .optie-btn {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 1.1rem;
+    padding: 12px 8px;
+    border: 3px solid var(--dark);
+    border-radius: 12px;
+    background: white;
+    color: var(--dark);
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--dark);
+    transition: all 0.1s;
+    text-align: center;
+  }
+  .optie-btn:hover { }
+  .optie-btn.gekozen {
+    background: var(--green);
+    color: white;
+    -webkit-text-stroke: 1px var(--dark);
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--dark);
+  }
+  /* MODUS KNOPPEN (Leren/Bliksem) */
+  .modus-knoppen .optie-btn { min-height: 52px; }
+  .modus-knoppen .optie-btn[data-modus="bliksem"] { border-color: var(--orange); }
+  .modus-knoppen .optie-btn[data-modus="bliksem"].gekozen { background: var(--orange); }
+
+  /* TIMER badge */
+  .badge.timer {
+    background: var(--orange);
+    color: white;
+    -webkit-text-stroke: 1px var(--dark);
+  }
+  .badge.timer.alert {
+    background: var(--red);
+    animation: timerPulse 0.5s ease-in-out infinite;
+  }
+  @keyframes timerPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+  }
+
+  /* EIGEN CIJFERTOETSENBORD */
+  .numpad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .num-btn {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 700;
+    font-size: 2rem;
+    padding: 18px 0;
+    border: 3px solid var(--dark);
+    border-radius: 14px;
+    background: white;
+    color: var(--dark);
+    cursor: pointer;
+    box-shadow: 4px 4px 0 var(--dark);
+    transition: all 0.05s;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .num-btn:active {
+    transform: translate(3px, 3px);
+    box-shadow: 1px 1px 0 var(--dark);
+    background: var(--yellow);
+  }
+  .num-btn.wis {
+    background: var(--orange);
+    color: white;
+    -webkit-text-stroke: 1px var(--dark);
+    font-size: 1.6rem;
+  }
+  .num-btn.check {
+    background: var(--green);
+    color: white;
+    -webkit-text-stroke: 1.5px var(--dark);
+    font-size: 2.2rem;
+  }
+  .num-btn.check.volgende { background: var(--blue); }
+
+  /* EXPLOSIE EFFECTEN BIJ FOUT */
+  .scherm.damaged {
+    animation: bigShake 0.6s ease-in-out;
+  }
+  .scherm.damaged .vraag {
+    animation: textGlitch 0.6s ease-in-out;
+  }
+  .scherm.damaged .titel,
+  .scherm.damaged .badge,
+  .scherm.damaged .feedback-box,
+  .scherm.damaged .top-balk,
+  .scherm.damaged .progress-bar {
+    animation: wildShake 0.5s ease-in-out;
+  }
+
+  @keyframes bigShake {
+    0% { transform: translate(0, 0) rotate(0deg); }
+    10% { transform: translate(-15px, -8px) rotate(-3deg); filter: hue-rotate(20deg); }
+    20% { transform: translate(12px, 6px) rotate(2deg); filter: hue-rotate(-15deg); }
+    30% { transform: translate(-10px, 10px) rotate(-2deg); filter: hue-rotate(30deg); }
+    40% { transform: translate(14px, -6px) rotate(3deg); filter: contrast(1.5) hue-rotate(-20deg); }
+    50% { transform: translate(-12px, 8px) rotate(-2deg); filter: contrast(1.3) saturate(2); }
+    60% { transform: translate(10px, -10px) rotate(1deg); }
+    70% { transform: translate(-8px, 6px) rotate(-1deg); }
+    80% { transform: translate(6px, -4px) rotate(1deg); }
+    90% { transform: translate(-3px, 2px) rotate(-0.5deg); }
+    100% { transform: translate(0, 0) rotate(0deg); filter: none; }
+  }
+
+  @keyframes wildShake {
+    0%, 100% { transform: translate(0, 0) skew(0deg); }
+    20% { transform: translate(-8px, 4px) skew(-3deg); }
+    40% { transform: translate(6px, -6px) skew(2deg); }
+    60% { transform: translate(-4px, 8px) skew(-2deg); }
+    80% { transform: translate(8px, -2px) skew(1deg); }
+  }
+
+  @keyframes textGlitch {
+    0%, 100% { transform: translate(0); text-shadow: none; }
+    20% { transform: translate(-4px, 2px); text-shadow: 3px 0 var(--red), -3px 0 var(--blue); }
+    40% { transform: translate(3px, -2px); text-shadow: -3px 0 var(--yellow), 3px 0 var(--purple); }
+    60% { transform: translate(-2px, 3px); text-shadow: 2px 0 var(--green), -2px 0 var(--red); }
+    80% { transform: translate(2px, -1px); text-shadow: -2px 0 var(--pink), 2px 0 var(--blue); }
+  }
+
+  /* NAAM EXPLODEERT */
+  .naam-explosie {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 9999;
+    font-family: 'Bangers', cursive;
+    font-size: 5rem;
+    color: var(--red);
+    -webkit-text-stroke: 3px var(--dark);
+    animation: namExplode 1.2s ease-out forwards;
+  }
+
+  @keyframes namExplode {
+    0% {
+      transform: translate(-50%, -50%) scale(0.3) rotate(0deg);
+      opacity: 0;
+    }
+    20% {
+      transform: translate(-50%, -50%) scale(2) rotate(-10deg);
+      opacity: 1;
+      filter: drop-shadow(0 0 20px var(--yellow));
+    }
+    40% {
+      transform: translate(-50%, -50%) scale(1.5) rotate(10deg);
+      opacity: 1;
+    }
+    100% {
+      transform: translate(-50%, -50%) scale(4) rotate(720deg);
+      opacity: 0;
+    }
+  }
+
+  .boom-particle {
+    position: fixed;
+    font-family: 'Bangers', cursive;
+    font-size: 3rem;
+    color: var(--yellow);
+    -webkit-text-stroke: 2px var(--dark);
+    pointer-events: none;
+    z-index: 9998;
+    animation: boomFly 1s ease-out forwards;
+  }
+
+  @keyframes boomFly {
+    0% {
+      transform: translate(0, 0) scale(0.2) rotate(0deg);
+      opacity: 0;
+    }
+    20% {
+      transform: translate(var(--dx), var(--dy)) scale(1.4) rotate(180deg);
+      opacity: 1;
+    }
+    100% {
+      transform: translate(calc(var(--dx) * 3), calc(var(--dy) * 3 + 200px)) scale(0.5) rotate(720deg);
+      opacity: 0;
+    }
+  }
+
+  /* CRACKS OP HET SCHERM */
+  .crack {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9997;
+    opacity: 0;
+    background-image:
+      linear-gradient(135deg, transparent 48%, rgba(0,0,0,0.8) 48.5%, rgba(0,0,0,0.8) 49%, transparent 49.5%),
+      linear-gradient(45deg, transparent 60%, rgba(0,0,0,0.6) 60.3%, rgba(0,0,0,0.6) 60.7%, transparent 61%),
+      linear-gradient(20deg, transparent 30%, rgba(0,0,0,0.5) 30.2%, rgba(0,0,0,0.5) 30.5%, transparent 30.8%),
+      linear-gradient(-30deg, transparent 70%, rgba(0,0,0,0.7) 70.3%, rgba(0,0,0,0.7) 70.7%, transparent 71%);
+    animation: crackShow 1.5s ease-out forwards;
+  }
+
+  @keyframes crackShow {
+    0% { opacity: 0; }
+    10% { opacity: 1; }
+    80% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-10px); }
+    75% { transform: translateX(10px); }
+  }
+  @keyframes pop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+  }
+
+  .feedback-box {
+    min-height: 60px;
+    text-align: center;
+    padding: 12px;
+    border-radius: 12px;
+    font-family: 'Bangers', cursive;
+    font-size: 1.3rem;
+    letter-spacing: 0.05em;
+    margin-bottom: 16px;
+    border: 3px solid transparent;
+    transition: all 0.2s;
+  }
+  .feedback-box.empty {
+    background: rgba(255,255,255,0.5);
+    border-style: dashed;
+    border-color: var(--dark);
+    color: var(--dark);
+    opacity: 0.5;
+    font-size: 1rem;
+  }
+  .feedback-box.goed {
+    background: var(--green);
+    border-color: var(--dark);
+    color: white;
+    -webkit-text-stroke: 1px var(--dark);
+  }
+  .feedback-box.fout {
+    background: var(--red);
+    border-color: var(--dark);
+    color: white;
+    -webkit-text-stroke: 1px var(--dark);
+  }
+  .feedback-box.opnieuw {
+    background: var(--orange);
+    border-color: var(--dark);
+    color: white;
+    -webkit-text-stroke: 1px var(--dark);
+  }
+
+  /* KLAAR SCHERM */
+  .klaar-emoji { font-size: 6rem; text-align: center; display: block; animation: bounce 1s infinite; }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
+  }
+  .klaar-titel {
+    font-family: 'Bangers', cursive; font-size: 3rem; text-align: center;
+    color: var(--green); -webkit-text-stroke: 3px var(--dark);
+    line-height: 1; margin: 12px 0;
+  }
+  .stats-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    margin: 20px 0;
+  }
+  .stat-blok {
+    background: white; border: 3px solid var(--dark); border-radius: 12px;
+    padding: 16px; text-align: center; box-shadow: 4px 4px 0 var(--dark);
+  }
+  .stat-getal {
+    font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 2.5rem;
+    -webkit-text-stroke: 2px var(--dark); line-height: 1;
+  }
+  .stat-getal.g { color: var(--green); }
+  .stat-getal.f { color: var(--red); }
+  .stat-getal.s { color: var(--yellow); }
+  .stat-label {
+    font-family: 'Bangers', cursive; font-size: 0.95rem;
+    color: var(--dark); margin-top: 4px; letter-spacing: 0.05em;
+  }
+  .opnieuw-knop {
+    width: 100%; font-family: 'Bangers', cursive; font-size: 1.6rem;
+    color: white; -webkit-text-stroke: 1.5px var(--dark);
+    background: var(--blue); border: 4px solid var(--dark); border-radius: 12px;
+    padding: 12px; cursor: pointer; letter-spacing: 0.05em;
+    box-shadow: 5px 5px 0 var(--dark);
+  }
+  .opnieuw-knop:hover { background: var(--purple); transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--dark); }
+
+  /* FLITSKAARTEN */
+  .flits-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .flits-top .label {
+    flex: 1;
+    margin-bottom: 0;
+    font-size: 1.4rem;
+    text-align: left;
+  }
+  .flits-kaart {
+    background: white;
+    border: 4px solid var(--dark);
+    border-radius: 18px;
+    padding: 28px 16px;
+    text-align: center;
+    box-shadow: 6px 6px 0 var(--dark);
+    margin: 16px 0 24px;
+  }
+  .flits-som {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 700;
+    font-size: 2.8rem;
+    color: var(--dark);
+    line-height: 1.15;
+    letter-spacing: 0.02em;
+  }
+  .flits-som .op { color: var(--pink); margin: 0 4px; }
+  .flits-som .eq { color: var(--purple); margin: 0 6px; }
+  .flits-som .product {
+    color: var(--green);
+    -webkit-text-stroke: 1px var(--dark);
+  }
+  .flits-hint {
+    text-align: center;
+    font-size: 0.95rem;
+    opacity: 0.7;
+    margin-bottom: 16px;
+  }
+  .flits-knoppen {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .flits-knop {
+    width: 100%;
+    font-family: 'Bangers', cursive;
+    font-size: 1.7rem;
+    color: white;
+    -webkit-text-stroke: 1.5px var(--dark);
+    border: 4px solid var(--dark);
+    border-radius: 14px;
+    padding: 16px 12px;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    box-shadow: 5px 5px 0 var(--dark);
+    transition: all 0.1s;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .flits-knop:active { transform: translate(4px, 4px); box-shadow: none; }
+  .flits-knop.ken { background: var(--green); }
+  .flits-knop.niet { background: var(--orange); }
+  .flits-knop.ken:hover { background: #40c057; }
+  .flits-knop.niet:hover { background: #f76707; }
+
+  /* BRUG (tussen flits en vragen) */
+  .brug-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 20px 0 24px;
+  }
+  .brug-blok {
+    background: white;
+    border: 3px solid var(--dark);
+    border-radius: 12px;
+    padding: 18px 12px;
+    text-align: center;
+    box-shadow: 4px 4px 0 var(--dark);
+  }
+  .brug-blok .brug-getal {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 700;
+    font-size: 2.6rem;
+    -webkit-text-stroke: 2px var(--dark);
+    line-height: 1;
+  }
+  .brug-blok.ken .brug-getal { color: var(--green); }
+  .brug-blok.oefen .brug-getal { color: var(--orange); }
+  .brug-blok .brug-label {
+    font-family: 'Bangers', cursive;
+    font-size: 1rem;
+    margin-top: 6px;
+    letter-spacing: 0.04em;
+  }
+  .brug-opgeslagen {
+    text-align: center;
+    font-size: 0.85rem;
+    opacity: 0.75;
+    margin: -8px 0 12px;
+  }
+  .brug-lijsten {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 0 0 18px;
+  }
+  .brug-lijst-blok {
+    background: white;
+    border: 3px solid var(--dark);
+    border-radius: 12px;
+    padding: 10px;
+    box-shadow: 3px 3px 0 var(--dark);
+    max-height: 160px;
+    overflow-y: auto;
+  }
+  .brug-lijst-blok h4 {
+    font-family: 'Bangers', cursive;
+    font-size: 0.95rem;
+    margin-bottom: 6px;
+    letter-spacing: 0.03em;
+  }
+  .brug-lijst-blok.ken h4 { color: var(--green); }
+  .brug-lijst-blok.oefen h4 { color: var(--orange); }
+  .brug-lijst-blok ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 0.85rem;
+    line-height: 1.45;
+  }
+
+  /* OEFEN-KEUZE (chunk picker) */
+  .oefen-keuze-info {
+    text-align: center;
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 1.05rem;
+    margin: 4px 0 16px;
+    opacity: 0.85;
+  }
+  .oefen-herhaal-hint {
+    text-align: center;
+    font-size: 0.9rem;
+    opacity: 0.75;
+    margin: 8px 0 14px;
+    line-height: 1.35;
+  }
+  .oefen-chunk-preview {
+    background: white;
+    border: 3px solid var(--dark);
+    border-radius: 12px;
+    padding: 12px;
+    box-shadow: 3px 3px 0 var(--dark);
+    max-height: 180px;
+    overflow-y: auto;
+    margin-bottom: 16px;
+  }
+  .oefen-chunk-preview h4 {
+    font-family: 'Bangers', cursive;
+    font-size: 1rem;
+    color: var(--orange);
+    margin-bottom: 8px;
+    letter-spacing: 0.03em;
+  }
+  .oefen-chunk-preview ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    columns: 2;
+    column-gap: 10px;
+  }
+
+  @media (max-width: 420px) {
+    .titel { font-size: 2.2rem; }
+    .vraag { font-size: 3.5rem; }
+    .klaar-titel { font-size: 2.3rem; }
+    .flits-som { font-size: 2.2rem; }
+    .flits-knop { font-size: 1.45rem; padding: 14px 10px; }
+  }
+
+  /* BURGER MENU */
+  .burger-btn {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 1000;
+    width: 50px;
+    height: 50px;
+    background: var(--yellow);
+    border: 3px solid var(--dark);
+    border-radius: 12px;
+    box-shadow: 3px 3px 0 var(--dark);
+    cursor: pointer;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.1s;
+  }
+  .burger-btn:hover { background: var(--pink); }
+  .burger-btn span {
+    display: block;
+    width: 22px;
+    height: 3px;
+    background: var(--dark);
+    border-radius: 2px;
+    transition: all 0.3s;
+  }
+  .burger-btn.open span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+  .burger-btn.open span:nth-child(2) { opacity: 0; }
+  .burger-btn.open span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+
+  .menu-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 998;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .menu-overlay.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .menu-panel {
+    position: fixed;
+    top: 0;
+    right: -340px;
+    width: 320px;
+    max-width: 90vw;
+    height: 100vh;
+    background: var(--paper);
+    border-left: 5px solid var(--dark);
+    z-index: 999;
+    padding: 80px 20px 20px;
+    overflow-y: auto;
+    transition: right 0.3s ease;
+    box-shadow: -8px 0 0 var(--dark);
+  }
+  .menu-panel.open { right: 0; }
+
+  .menu-titel {
+    font-family: 'Bangers', cursive;
+    font-size: 2rem;
+    color: var(--pink);
+    -webkit-text-stroke: 2px var(--dark);
+    text-align: center;
+    letter-spacing: 0.05em;
+  }
+  .menu-sub {
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--dark);
+    opacity: 0.7;
+    margin-bottom: 16px;
+  }
+
+  .checkbox-lijst {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .check-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: white;
+    border: 3px solid var(--dark);
+    border-radius: 12px;
+    padding: 12px 16px;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--dark);
+    transition: all 0.1s;
+    font-family: 'Bangers', cursive;
+    font-size: 1.3rem;
+    user-select: none;
+  }
+  .check-item:hover { }
+  .check-item.checked {
+    background: var(--green);
+    color: white;
+    -webkit-text-stroke: 1.5px var(--dark);
+  }
+
+  .check-box {
+    width: 24px;
+    height: 24px;
+    border: 3px solid var(--dark);
+    border-radius: 6px;
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 1.2rem;
+  }
+  .check-item.checked .check-box {
+    background: var(--yellow);
+  }
+  .check-item.checked .check-box::after {
+    content: '✓';
+    color: var(--dark);
+    font-weight: 900;
+    font-family: sans-serif;
+  }
+
+  .menu-knop {
+    width: 100%;
+    font-family: 'Bangers', cursive;
+    font-size: 1.2rem;
+    padding: 10px;
+    border: 3px solid var(--dark);
+    border-radius: 12px;
+    cursor: pointer;
+    margin-top: 8px;
+    box-shadow: 3px 3px 0 var(--dark);
+    letter-spacing: 0.05em;
+    transition: all 0.1s;
+  }
+  .menu-knop:active { transform: translate(3px, 3px); box-shadow: none; }
+  .menu-knop.alles { background: var(--green); color: white; -webkit-text-stroke: 1px var(--dark); }
+  .menu-knop.niets { background: white; color: var(--dark); }
+  .menu-knop.sluit {
+    background: var(--pink);
+    color: white;
+    -webkit-text-stroke: 1.5px var(--dark);
+    font-size: 1.5rem;
+    margin-top: 16px;
+  }
+</style>
+</head>
+<body>
+
+
+
+<!-- MENU PANEEL -->
+<div class="menu-overlay" id="menuOverlay" onclick="toggleMenu()"></div>
+<div class="menu-panel" id="menuPanel">
+  <h3 class="menu-titel">Menu</h3>
+  <button class="menu-knop alles" onclick="restartTrainer()">🔄 Opnieuw starten</button>
+  <button class="menu-knop niets" onclick="stopTrainer()">🛑 Stoppen</button>
+  <button class="menu-knop sluit" onclick="toggleMenu()">Sluiten ✕</button>
+</div>
+
+<!-- SCHERM 1: START -->
+<div class="scherm active" id="scherm1">
+  <div class="hero-image"><span class="hero-emoji">🦸</span></div>
+  <h1 class="titel">SUPER TRAINER</h1>
+  <p class="ondertitel">Slim oefenen!</p>
+  <div class="info-box">
+    🎯 <strong>De moeilijke tafels</strong> (2 t/m 9)<br>
+    🔄 <strong>Fout? Dan komt 'ie terug!</strong><br>
+    🏆 <strong>Klaar als je alles goed hebt</strong>
+  </div>
+  <button class="go-knop" onclick="naarScherm(2)">START! ⚡</button>
+</div>
+
+<!-- SCHERM 2: NAAM -->
+<div class="scherm" id="scherm2">
+  <div class="hero-image"><span class="hero-emoji">🦸‍♀️</span></div>
+  <p class="label">Hoe heet je, held?</p>
+  <input type="text" class="naam-input" id="naamInput" placeholder="Jouw naam..." maxlength="20" value="Solo">
+  <button class="go-knop" onclick="naarInstellingen()">VERDER ➡️</button>
+</div>
+
+<!-- SCHERM 2B: INSTELLINGEN -->
+<div class="scherm" id="scherm2b">
+  <div class="hero-image"><span class="hero-emoji">⚙️</span></div>
+
+  <!-- Practice shortcut: only shown if saved oefen-lijst exists -->
+  <button class="go-knop" id="practiceShortcut" style="display:none; background:var(--orange); margin-bottom:20px; font-size:1.6rem;" onclick="toonOefenKeuze()">🎯 OEFEN LAATSTE (in stukjes)</button>
+
+  <p class="label">⏱️ Tijdslimiet</p>
+  <div class="optie-knoppen" id="tijdKnoppen"></div>
+
+  <p class="label" style="margin-top: 20px;">⚡ Speelmodus</p>
+  <div class="optie-knoppen modus-knoppen" id="modusKnoppen"></div>
+
+  <p class="label" style="margin-top: 20px;">🔢 Aantal vragen</p>
+  <div class="optie-knoppen" id="vragenKnoppen"></div>
+
+  <p class="label" style="margin-top: 20px;">📚 Welke tafels?</p>
+  <div class="checkbox-lijst" id="checkboxLijst"></div>
+  <div style="display:flex; gap:8px; margin-bottom:16px;">
+    <button class="menu-knop alles" style="flex:1; margin-top:0;" onclick="kiesAlles()">Alles aan</button>
+    <button class="menu-knop niets" style="flex:1; margin-top:0;" onclick="kiesNiets()">Alles uit</button>
+  </div>
+
+  <button class="go-knop" onclick="startTrainer()" style="margin-top: 8px;">START! 🚀</button>
+</div>
+
+<!-- SCHERM FLITS: know / don't know -->
+<div class="scherm" id="schermFlits">
+  <div class="flits-top">
+    <p class="label">⚡ Flitskaarten</p>
+    <span class="badge over">📇 <span id="flitsOver">0</span>/<span id="flitsTotaal">0</span></span>
+    <button class="burger-inline" onclick="toggleMenu()">≡</button>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="flitsProgress"></div></div>
+
+  <div class="flits-kaart">
+    <div class="flits-som">
+      <span id="flitsA">7</span><span class="op">×</span><span id="flitsB">8</span><span class="eq">=</span><span class="product" id="flitsProduct">56</span>
+    </div>
+  </div>
+  <p class="flits-hint">Ken je dit uit je hoofd?</p>
+  <div class="flits-knoppen">
+    <button type="button" class="flits-knop ken" onclick="flitsAntwoord(true)">✅ Ken ik</button>
+    <button type="button" class="flits-knop niet" onclick="flitsAntwoord(false)">❌ Weet ik niet</button>
+  </div>
+</div>
+
+<!-- SCHERM BRUG: samenvatting na flits -->
+<div class="scherm" id="schermBrug">
+  <div class="hero-image"><span class="hero-emoji">🎯</span></div>
+  <h2 class="klaar-titel" style="color: var(--purple);">KLAAR MET FLITS!</h2>
+  <p style="text-align:center; opacity:0.75; margin-bottom:4px;">Zo ging de snelle check</p>
+  <div class="brug-stats">
+    <div class="brug-blok ken">
+      <div class="brug-getal" id="brugKen">0</div>
+      <div class="brug-label">✨ Ken je al</div>
+    </div>
+    <div class="brug-blok oefen">
+      <div class="brug-getal" id="brugOnbekend">0</div>
+      <div class="brug-label">🎯 Nog oefenen</div>
+    </div>
+  </div>
+  <p class="brug-opgeslagen" id="brugOpgeslagen">💾 Opgeslagen voor Solo</p>
+  <div class="brug-lijsten">
+    <div class="brug-lijst-blok ken">
+      <h4>✨ Ken ik</h4>
+      <ul id="brugKenLijst"></ul>
+    </div>
+    <div class="brug-lijst-blok oefen">
+      <h4>🎯 Oefenen</h4>
+      <ul id="brugOefenLijst"></ul>
+    </div>
+  </div>
+  <button class="go-knop" id="brugCta" onclick="startVragenFase()">START VRAGEN 🚀</button>
+</div>
+
+<!-- SCHERM OEFEN-KEUZE: kies chunk-grootte -->
+<div class="scherm" id="schermOefenKeuze">
+  <div class="hero-image"><span class="hero-emoji">🎯</span></div>
+  <h2 class="klaar-titel" style="color: var(--orange);">OEFEN IN STUKJES</h2>
+  <p class="oefen-keuze-info" id="oefenKeuzeInfo">Je hebt 0 sommen om te oefenen</p>
+  <p class="label">Hoeveel sommen nu?</p>
+  <div class="optie-knoppen" id="oefenAantalKnoppen"></div>
+  <p class="oefen-herhaal-hint">Elke som komt <b>3×</b> terug.<br>Daarna check: ken je ze uit je hoofd?</p>
+  <div class="oefen-chunk-preview">
+    <h4>📋 Deze ronde</h4>
+    <ul id="oefenChunkLijst"></ul>
+  </div>
+  <button class="go-knop" id="oefenStartBtn" onclick="startPracticeMetChunk()" style="background:var(--orange);">START OEFENEN 🚀</button>
+  <button class="opnieuw-knop" onclick="naarScherm('2b')">⬅️ TERUG</button>
+</div>
+
+<!-- SCHERM 3: TRAINER -->
+<div class="scherm" id="scherm3">
+  <div class="top-balk">
+    <span class="badge over">❓ <span id="over">0</span>/<span id="overTotaal">0</span></span>
+    <span class="badge goed">✅ <span id="goedCt">0</span></span>
+    <span class="badge snel" id="snelBadge">⚡ <span id="snelCt">0</span></span>
+    <span class="badge fout">❌ <span id="foutCt">0</span></span>
+    <span class="badge timer" id="timerBadge" style="display:none;">⏱️ <span id="timerTekst">5:00</span></span>
+    <button class="burger-inline" onclick="toggleMenu()">≡</button>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+
+  <div class="vraag-box" id="vraagBox">
+    <div class="vraag"><span id="a">3</span><span class="op">×</span><span id="b">4</span><span class="op">=</span><span class="qm">?</span></div>
+  </div>
+
+  <!-- TIP BOX (verschijnt bij fout) -->
+  <div class="tip-box" id="tipBox" style="display:none;">
+    <span class="tip-titel">💡 SUPER-TIP!</span>
+    <div id="tipTekst"></div>
+  </div>
+
+  <div class="feedback-box empty" id="feedback" style="display:none;"></div>
+
+  <form id="antwForm" onsubmit="event.preventDefault(); check(); return false;" autocomplete="off">
+    <div class="antwoord-wrapper">
+      <div class="antwoord-display" id="antwoord">?</div>
+      <button type="button" class="retry-btn" id="retryBtn" style="display:none;">♻️</button>
+    </div>
+  </form>
+
+  <!-- Eigen cijfertoetsenbord -->
+  <div class="numpad">
+    <button type="button" class="num-btn" data-digit="1">1</button>
+    <button type="button" class="num-btn" data-digit="2">2</button>
+    <button type="button" class="num-btn" data-digit="3">3</button>
+    <button type="button" class="num-btn" data-digit="4">4</button>
+    <button type="button" class="num-btn" data-digit="5">5</button>
+    <button type="button" class="num-btn" data-digit="6">6</button>
+    <button type="button" class="num-btn" data-digit="7">7</button>
+    <button type="button" class="num-btn" data-digit="8">8</button>
+    <button type="button" class="num-btn" data-digit="9">9</button>
+    <button type="button" class="num-btn wis" id="wisBtn">⌫</button>
+    <button type="button" class="num-btn" data-digit="0">0</button>
+    <button type="button" class="num-btn check" id="checkKnop">✓</button>
+  </div>
+</div>
+
+<!-- SCHERM 4: KLAAR -->
+<div class="scherm" id="scherm4">
+  <span class="klaar-emoji">🏆</span>
+  <h2 class="klaar-titel" id="klaarTitel">SUPER!</h2>
+  <p style="text-align:center; font-family:'Bangers',cursive; font-size:1.5rem; color: var(--pink); -webkit-text-stroke: 1.5px var(--dark);" id="klaarNaam">Held</p>
+  <p id="flitsSamenvatting" style="display:none; text-align:center; font-family:'Fredoka',sans-serif; font-weight:600; font-size:1rem; margin:8px 0 4px; padding:10px 12px; background:white; border:3px solid var(--dark); border-radius:12px; box-shadow:3px 3px 0 var(--dark);"></p>
+  <div class="stats-grid">
+    <div class="stat-blok">
+      <div class="stat-getal g" id="totGoed">0</div>
+      <div class="stat-label">GOED</div>
+    </div>
+    <div class="stat-blok">
+      <div class="stat-getal s" id="totSnelStat">0</div>
+      <div class="stat-label">⚡ UIT HET HOOFD</div>
+    </div>
+    <div class="stat-blok">
+      <div class="stat-getal f" id="totFout">0</div>
+      <div class="stat-label">EERSTE KEER FOUT</div>
+    </div>
+    <div class="stat-blok">
+      <div class="stat-getal" id="totTijd" style="color: var(--blue);">0:00</div>
+      <div class="stat-label">⏱️ TOTALE TIJD</div>
+    </div>
+  </div>
+
+  <!-- Lijst met traagste / nog-niet-automatische sommen -->
+  <div id="traagSectie" style="display:none;">
+    <h3 style="font-family:'Bangers',cursive; font-size:1.4rem; color:var(--purple); -webkit-text-stroke:1.5px var(--dark); text-align:center; margin-bottom:8px; letter-spacing:0.05em;">🐢 OEFEN DEZE EXTRA</h3>
+    <p style="text-align:center; font-size:0.85rem; opacity:0.7; margin-bottom:12px;">Nog niet uit het hoofd (traag of fout)</p>
+    <div class="traag-lijst" id="traagLijst"></div>
+  </div>
+
+  <button class="opnieuw-knop" id="practiceBtn" style="display:none; background:var(--orange); margin-bottom:8px;" onclick="toonOefenKeuze()">🎯 OEFEN IN STUKJES</button>
+  <button class="opnieuw-knop" onclick="opnieuw()">🔄 NOG EEN KEER</button>
+</div>
+
+<script>
+  // STATE
+  let naam = 'Solo';
+  let queue = []; // sommen die nog moeten
+  let totGoed = 0;
+  let totFout = 0; // unieke sommen die ooit fout gingen
+  let totSnel = 0; // antwoorden onder de fluency-drempel
+  let snelStreak = 0; // opeenvolgende snelle antwoorden
+  let startAantal = 0;
+  let wachten = false;
+  let huidigeSom = null;
+  let gekozenTafels = new Set([2,3,4,5,6,7,8,9]); // standaard zonder 11/12
+  let huidigAntwoord = ''; // wat de gebruiker heeft getypt
+  let tijdLimietSec = 0; // geen limiet default
+  let maxVragen = 20; // default 20 vragen
+  let timerInterval = null;
+  let urgentieInterval = null; // per-vraag fluency ring (groen→oranje→rood)
+  let secondenOver = 0;
+  let vraagStartTijd = 0; // wanneer de huidige vraag begon (ms)
+  let gameStartTijd = 0; // wanneer het hele spel begon (ms)
+  let antwoordLog = []; // [{a, b, tijdMs, goed, snel}, ...] alle pogingen
+  let practiceList = []; // Oefen-lijst (onbekend / traag) [{a,b}]
+  let practiceMode = false; // True als we chunk-oefening doen
+  const FLUENCY_MS = 3000;
+  const SLOW_ACCEPT_AFTER = 2; // na zoveel trage goeds: toch door, sessie kan eindigen
+  const PRACTICE_HERHAAL = 3; // elke som in de chunk zo vaak
+  let spelModus = 'leren'; // 'leren' of 'bliksem'
+  // Twee-fasen sessie: flits → brug → vragen (+ oefen-keuze / oefen-check)
+  let sessieFase = null; // 'flits' | 'brug' | 'vragen' | 'oefen-keuze' | 'oefen-check' | null
+  let flitsQueue = [];
+  let flitsIndex = 0;
+  let flitsKen = [];
+  let flitsOnbekend = [];
+  let totFlitsKen = 0;
+  let totFlitsOnbekend = 0;
+  // Chunk-oefening: klein setje, herhaald, daarna know/don't-know check
+  let oefenBron = []; // volledige lijst om uit te chunk-en
+  let practiceChunk = []; // gekozen sommen deze ronde
+  let practiceChunkSize = 3;
+  let opgeslagenKen = []; // snapshot voor merge na oefen-check
+  let opgeslagenOnbekend = [];
+  let checkKen = []; // resultaat van oefen-check
+  let checkOnbekend = [];
+
+  // Per-naam opslag: elk kind eigen flits + practice list
+  const PROFILES_KEY = 'tafelProfiles';
+  const LAST_NAME_KEY = 'tafelLastName';
+
+  function parseSommenCsv(csv) {
+    return String(csv || '').split(',').map(s => s.trim()).filter(Boolean).map(s => {
+      const m = s.match(/(\d+)\s*[×xX*]\s*(\d+)/);
+      return m ? { a: +m[1], b: +m[2] } : null;
+    }).filter(Boolean);
+  }
+
+  // Solo's flits-resultaat (sessie 2026-08-11)
+  const SOLO_SEED_KEN = parseSommenCsv(
+    '7×10, 8×5, 9×9, 2×4, 8×9, 7×6, 3×9, 2×2, 7×7, 4×3, 5×4, 7×2, 9×2, 9×8, 8×2, 3×7, 3×5, 9×3, 7×3, 2×6, 9×10, 7×5, 4×2, 2×3, 3×3, 2×7, 8×10, 5×10, 3×4, 2×10, 7×9, 6×7, 3×10, 5×2, 6×6, 4×5, 6×2, 2×8, 3×2, 6×10, 6×5, 4×10, 2×9, 2×5, 5×3, 5×6, 5×5'
+  );
+  const SOLO_SEED_OEFENEN = parseSommenCsv(
+    '7×8, 3×8, 8×4, 5×9, 4×7, 5×8, 4×6, 5×7, 3×6, 4×9, 8×7, 8×6, 9×4, 6×9, 9×7, 6×3, 6×8, 8×3, 9×6, 9×5, 7×4, 8×8, 6×4, 4×8, 4×4'
+  );
+
+  function naamKey(n) {
+    return String(n || 'Solo').trim().toLowerCase() || 'solo';
+  }
+
+  function leesProfielen() {
+    try {
+      const raw = localStorage.getItem(PROFILES_KEY);
+      const obj = raw ? JSON.parse(raw) : {};
+      return (obj && typeof obj === 'object' && !Array.isArray(obj)) ? obj : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function schrijfProfielen(profiles) {
+    try {
+      localStorage.setItem(PROFILES_KEY, JSON.stringify(profiles));
+    } catch (e) {}
+  }
+
+  function leegProfiel(displayName) {
+    return {
+      name: displayName || 'Solo',
+      flits: null,
+      practiceList: []
+    };
+  }
+
+  function zorgSoloSeed(profiles) {
+    const key = 'solo';
+    if (!profiles[key]) profiles[key] = leegProfiel('Solo');
+    const p = profiles[key];
+    p.name = p.name || 'Solo';
+    // Seed alleen als Solo nog geen flits-resultaat heeft
+    if (!p.flits || !Array.isArray(p.flits.ken) || !Array.isArray(p.flits.onbekend)) {
+      p.flits = {
+        when: '2026-08-11T14:40:00',
+        ken: SOLO_SEED_KEN.map(f => ({ a: f.a, b: f.b })),
+        onbekend: SOLO_SEED_OEFENEN.map(f => ({ a: f.a, b: f.b })),
+        counts: { ken: SOLO_SEED_KEN.length, onbekend: SOLO_SEED_OEFENEN.length }
+      };
+    }
+    if (!Array.isArray(p.practiceList) || p.practiceList.length === 0) {
+      // Oefenlijst = volledige flits "weet ik niet" (chunk-picker kiest 3/5)
+      const src = (p.flits && p.flits.onbekend) ? p.flits.onbekend : SOLO_SEED_OEFENEN;
+      p.practiceList = src.map(f => ({ a: f.a, b: f.b }));
+    }
+    return profiles;
+  }
+
+  function migreerOudePracticeList(profiles) {
+    // Oude globale practiceList → Solo (als Solo nog leeg is)
+    try {
+      const old = localStorage.getItem('practiceList');
+      if (!old) return profiles;
+      const list = JSON.parse(old) || [];
+      if (!Array.isArray(list) || list.length === 0) return profiles;
+      const p = profiles.solo || leegProfiel('Solo');
+      if (!Array.isArray(p.practiceList) || p.practiceList.length === 0) {
+        p.practiceList = list.map(f => ({ a: f.a, b: f.b }));
+      }
+      profiles.solo = p;
+    } catch (e) {}
+    return profiles;
+  }
+
+  function laadProfiel(displayName) {
+    const key = naamKey(displayName);
+    let profiles = leesProfielen();
+    profiles = migreerOudePracticeList(profiles);
+    profiles = zorgSoloSeed(profiles);
+    if (!profiles[key]) profiles[key] = leegProfiel(displayName || 'Solo');
+    // Zorg dat display-naam bijgewerkt blijft
+    profiles[key].name = (displayName || profiles[key].name || 'Solo').trim() || 'Solo';
+    schrijfProfielen(profiles);
+
+    const p = profiles[key];
+    practiceList = Array.isArray(p.practiceList) ? p.practiceList.map(f => ({ a: f.a, b: f.b })) : [];
+
+    // Laad laatste flits in geheugen (niet actieve sessie, wel beschikbaar)
+    if (p.flits && Array.isArray(p.flits.ken) && Array.isArray(p.flits.onbekend)) {
+      flitsKen = p.flits.ken.map(f => ({ a: f.a, b: f.b }));
+      flitsOnbekend = p.flits.onbekend.map(f => ({ a: f.a, b: f.b }));
+      totFlitsKen = flitsKen.length;
+      totFlitsOnbekend = flitsOnbekend.length;
+    } else {
+      flitsKen = [];
+      flitsOnbekend = [];
+      totFlitsKen = 0;
+      totFlitsOnbekend = 0;
+    }
+    return p;
+  }
+
+  function bewaarProfielPatch(displayName, patch) {
+    const key = naamKey(displayName);
+    const profiles = leesProfielen();
+    const p = profiles[key] || leegProfiel(displayName || 'Solo');
+    p.name = (displayName || p.name || 'Solo').trim() || 'Solo';
+    if (patch.flits !== undefined) p.flits = patch.flits;
+    if (patch.practiceList !== undefined) {
+      p.practiceList = (patch.practiceList || []).map(f => ({ a: f.a, b: f.b }));
+      practiceList = p.practiceList.slice();
+    }
+    profiles[key] = p;
+    schrijfProfielen(profiles);
+    // Compat: laatste practiceList ook globaal (oude shortcut / debug)
+    try {
+      localStorage.setItem('practiceList', JSON.stringify(practiceList));
+      localStorage.setItem(LAST_NAME_KEY, p.name);
+    } catch (e) {}
+    return p;
+  }
+
+  function bewaarFlitsVoorNaam(displayName) {
+    const ken = flitsKen.map(f => ({ a: f.a, b: f.b }));
+    const onbekend = flitsOnbekend.map(f => ({ a: f.a, b: f.b }));
+    const flits = {
+      when: new Date().toISOString(),
+      ken,
+      onbekend,
+      counts: { ken: ken.length, onbekend: onbekend.length }
+    };
+    const patch = { flits };
+    // Practice shortcut = alle onbekenden (chunk-picker deelt op)
+    if (onbekend.length > 0) {
+      patch.practiceList = onbekend;
+    } else {
+      patch.practiceList = [];
+    }
+    return bewaarProfielPatch(displayName, patch);
+  }
+
+  function somKey(f) {
+    return f.a + 'x' + f.b;
+  }
+
+  function oefenBronLijst() {
+    // Volledige onbekend-lijst heeft voorrang; anders practiceList
+    if (Array.isArray(flitsOnbekend) && flitsOnbekend.length > 0) {
+      return flitsOnbekend.map(f => ({ a: f.a, b: f.b }));
+    }
+    if (Array.isArray(practiceList) && practiceList.length > 0) {
+      return practiceList.map(f => ({ a: f.a, b: f.b }));
+    }
+    return [];
+  }
+
+  // Init: laatste naam + Solo-seed + practiceList laden
+  try {
+    const last = localStorage.getItem(LAST_NAME_KEY);
+    if (last && last.trim()) {
+      naam = last.trim();
+      const inp = document.getElementById('naamInput');
+      if (inp) inp.value = naam;
+    }
+  } catch (e) {}
+  laadProfiel(naam);
+
+  const antwEl = document.getElementById('antwoord');
+  const fbEl = document.getElementById('feedback');
+
+  // 💥 EXPLOSIE EFFECT BIJ FOUT 💥
+  function triggerExplosie() {
+    const scherm = document.getElementById('scherm3');
+    scherm.classList.remove('damaged');
+    void scherm.offsetWidth; // force reflow
+    scherm.classList.add('damaged');
+
+    // Naam explosie in midden
+    const naamExpl = document.createElement('div');
+    naamExpl.className = 'naam-explosie';
+    naamExpl.textContent = naam + '!! 💥';
+    document.body.appendChild(naamExpl);
+    setTimeout(() => naamExpl.remove(), 1200);
+
+    // Cracks over scherm
+    const crack = document.createElement('div');
+    crack.className = 'crack';
+    document.body.appendChild(crack);
+    setTimeout(() => crack.remove(), 1500);
+
+    // Boom particles vliegen alle kanten op
+    const woorden = ['POW!', 'BAM!', 'BOOM!', 'KAPOW!', 'SMASH!', 'WHAM!', 'CRASH!', '💥', '⚡', '💢'];
+    for (let i = 0; i < 10; i++) {
+      const p = document.createElement('div');
+      p.className = 'boom-particle';
+      p.textContent = woorden[Math.floor(Math.random() * woorden.length)];
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight / 2;
+      p.style.left = cx + 'px';
+      p.style.top = cy + 'px';
+      const hoek = (Math.PI * 2 / 10) * i + Math.random() * 0.5;
+      const afstand = 100 + Math.random() * 80;
+      p.style.setProperty('--dx', Math.cos(hoek) * afstand + 'px');
+      p.style.setProperty('--dy', Math.sin(hoek) * afstand + 'px');
+      p.style.color = ['#ffd60a', '#ff4d8d', '#ff5252', '#ff922b'][Math.floor(Math.random() * 4)];
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 1000);
+    }
+
+    // Vibration op mobiel
+    if (navigator.vibrate) navigator.vibrate([100, 50, 100, 50, 200]);
+
+    setTimeout(() => scherm.classList.remove('damaged'), 700);
+  }
+
+  function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  // 💡 SLIMME TIPS 💡
+  function genereerTip(a, b) {
+    const juist = a * b;
+
+    // Helper: zorg dat we de "makkelijke" en "moeilijke" kant herkennen
+    // We zetten de twee getallen op zo'n manier dat het kind het snapt
+    const min = Math.min(a, b);
+    const max = Math.max(a, b);
+
+    // Kwadraat? (zoals 7×7)
+    if (a === b) {
+      const tipsKw = [
+        '🎯 Dit heet een <b>kwadraat</b>: ' + a + ' × ' + a + '. Probeer deze gewoon uit je hoofd te leren!',
+        '⭐ ' + a + ' × ' + a + ' = ' + juist + '. Kwadraten zijn handige <b>ankers</b> — leer ze goed!'
+      ];
+      return tipsKw[Math.floor(Math.random() * tipsKw.length)];
+    }
+
+    // ×11 → cijfer naast zichzelf (tot 9), anders ×10 + 1×
+    if (min === 11 || max === 11) {
+      const ander = min === 11 ? max : min;
+      if (ander <= 9) {
+        return '✨ <b>Truc voor ×11 (1-9):</b> schrijf het cijfer 2 keer naast elkaar!<br>' + ander + ' × 11 = <b>' + ander + ander + '</b> = ' + juist;
+      } else {
+        const tien = ander * 10;
+        return '🔟 <b>Truc voor ×11:</b> doe ×10 en tel er 1× bij op!<br>' + ander + ' × 10 = ' + tien + ', + ' + ander + ' = ' + juist;
+      }
+    }
+
+    // ×12 → ×10 + ×2
+    if (min === 12 || max === 12) {
+      const ander = min === 12 ? max : min;
+      const tien = ander * 10;
+      const twee = ander * 2;
+      return '🎁 <b>Truc voor ×12:</b> splits in ×10 en ×2!<br>' + ander + ' × 10 = ' + tien + ', + ' + ander + ' × 2 = ' + twee + '<br>Samen: ' + juist;
+    }
+
+    // ×2 → verdubbelen
+    if (min === 2) {
+      return '✌️ <b>Tafel van 2 = verdubbelen!</b><br>' + max + ' + ' + max + ' = ' + juist;
+    }
+
+    // ×5 → half van ×10
+    if (min === 5) {
+      const dubbel = max * 10;
+      return '🖐️ <b>Truc voor ×5:</b> doe eerst ×10 en deel door 2!<br>' + max + ' × 10 = ' + dubbel + ', helft = ' + juist;
+    }
+
+    // ×9 → ×10 minus 1×
+    if (min === 9 || max === 9) {
+      const ander = min === 9 ? max : min;
+      const tien = ander * 10;
+      return '🪄 <b>Truc voor ×9:</b> doe ×10 en haal er 1× af!<br>' + ander + ' × 10 = ' + tien + ', min ' + ander + ' = ' + juist;
+    }
+
+    // ×4 → dubbel verdubbelen
+    if (min === 4) {
+      const dub1 = max * 2;
+      return '🔁 <b>Truc voor ×4:</b> verdubbel 2 keer!<br>' + max + ' + ' + max + ' = ' + dub1 + ', en ' + dub1 + ' + ' + dub1 + ' = ' + juist;
+    }
+
+    // ×8 → ×10 minus 2×
+    if (min === 8 || max === 8) {
+      const ander = min === 8 ? max : min;
+      const tien = ander * 10;
+      const tweeKeer = ander * 2;
+      return '🚀 <b>Truc voor ×8:</b> doe ×10 en haal er 2× af!<br>' + ander + ' × 10 = ' + tien + ', min ' + tweeKeer + ' = ' + juist;
+    }
+
+    // ×6 → ×3 dan verdubbelen
+    if (min === 6 || max === 6) {
+      const ander = min === 6 ? max : min;
+      const drieKeer = ander * 3;
+      return '🎲 <b>Truc voor ×6:</b> doe eerst ×3, dan verdubbelen!<br>' + ander + ' × 3 = ' + drieKeer + ', dubbel = ' + juist;
+    }
+
+    // ×3 → ×2 plus nog 1×
+    if (min === 3) {
+      const dub = max * 2;
+      return '🎯 <b>Truc voor ×3:</b> verdubbelen + 1 keer erbij!<br>' + max + ' + ' + max + ' = ' + dub + ', + ' + max + ' = ' + juist;
+    }
+
+    // ×7 splitsen via ×5
+    if (min === 7 || max === 7) {
+      const ander = min === 7 ? max : min;
+      const vijf = ander * 5;
+      const twee = ander * 2;
+      return '✂️ <b>Splits 7 in 5 + 2:</b><br>' + ander + ' × 5 = ' + vijf + ', + ' + ander + ' × 2 = ' + twee + '<br>Samen: ' + (vijf + twee) + ' = ' + juist;
+    }
+
+    // Fallback (zou niet moeten gebeuren met 2-9)
+    return '💡 Draai de som om: ' + b + ' × ' + a + ' = ' + juist + '. Misschien is dat makkelijker te onthouden!';
+  }
+
+  // Per gekozen tafel: t×2 … t×10 (klassieke tafel, geen beide-factoren-filter)
+  function feitenVoorTafels(tafels) {
+    const set = tafels instanceof Set ? tafels : new Set(tafels || []);
+    const feiten = [];
+    Array.from(set).forEach(t => {
+      for (let n = 2; n <= 10; n++) {
+        feiten.push({ a: t, b: n });
+      }
+    });
+    return feiten;
+  }
+
+  function bouwPracticeQueue(chunk) {
+    // Rondes met shuffle: zelfde som komt ~PRACTICE_HERHAAL× terug, met ruimte ertussen
+    const q = [];
+    const bron = (chunk && chunk.length) ? chunk : practiceChunk;
+    for (let r = 0; r < PRACTICE_HERHAAL; r++) {
+      const ronde = bron.map(s => ({ a: s.a, b: s.b, foutCount: 0, ooitFout: false, slowCount: 0 }));
+      shuffle(ronde);
+      q.push.apply(q, ronde);
+    }
+    return q;
+  }
+
+  function bouwQueue() {
+    if (practiceMode && practiceChunk.length > 0) {
+      return bouwPracticeQueue(practiceChunk);
+    }
+    if (practiceMode && practiceList.length > 0) {
+      // Fallback: hele practiceList (zeldzaam — normaal via chunk)
+      return bouwPracticeQueue(practiceList);
+    }
+
+    // Normale modus: volledige tafels t×2…t×10, daarna maxVragen
+    const feiten = feitenVoorTafels(gekozenTafels);
+    if (feiten.length === 0) return [];
+    const sommen = feiten.map(f => ({ a: f.a, b: f.b, foutCount: 0, ooitFout: false, slowCount: 0 }));
+    const geschud = shuffle(sommen);
+    return geschud.slice(0, Math.min(maxVragen, geschud.length));
+  }
+
+  function naarInstellingen() {
+    naam = document.getElementById('naamInput').value.trim() || 'Solo';
+    // Ander kind = andere opgeslagen flits/practice
+    laadProfiel(naam);
+    try { localStorage.setItem(LAST_NAME_KEY, naam); } catch (e) {}
+    bouwOptieKnoppen();
+    const heeftOefen = practiceList.length > 0 || oefenBronLijst().length > 0;
+    document.getElementById('practiceShortcut').style.display = heeftOefen ? '' : 'none';
+    naarScherm('2b');
+  }
+
+  function bouwOptieKnoppen() {
+    // Tafels
+    bouwCheckboxes();
+
+    // Timer opties
+    const tijdLijst = document.getElementById('tijdKnoppen');
+    tijdLijst.innerHTML = '';
+    const tijdOpties = [
+      { sec: 0, label: '♾️ Geen limiet' },
+      { sec: 180, label: '3 min' },
+      { sec: 300, label: '5 min' },
+      { sec: 600, label: '10 min' }
+    ];
+    tijdOpties.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'optie-btn' + (opt.sec === tijdLimietSec ? ' gekozen' : '');
+      btn.textContent = opt.label;
+      btn.onclick = () => {
+        tijdLimietSec = opt.sec;
+        document.querySelectorAll('#tijdKnoppen .optie-btn').forEach(b => b.classList.remove('gekozen'));
+        btn.classList.add('gekozen');
+      };
+      tijdLijst.appendChild(btn);
+    });
+
+    // Speelmodus
+    const modusLijst = document.getElementById('modusKnoppen');
+    modusLijst.innerHTML = '';
+    const modusOpties = [
+      { modus: 'leren', label: '💡 Leren' },
+      { modus: 'bliksem', label: '⚡ Bliksem' }
+    ];
+    modusOpties.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'optie-btn' + (opt.modus === spelModus ? ' gekozen' : '');
+      btn.dataset.modus = opt.modus;
+      btn.textContent = opt.label;
+      btn.onclick = () => {
+        spelModus = opt.modus;
+        document.querySelectorAll('#modusKnoppen .optie-btn').forEach(b => b.classList.remove('gekozen'));
+        btn.classList.add('gekozen');
+      };
+      modusLijst.appendChild(btn);
+    });
+
+    // Aantal vragen opties
+    const vragenLijst = document.getElementById('vragenKnoppen');
+    vragenLijst.innerHTML = '';
+    const vragenOpties = [20, 40, 60, 80, 100, 160];
+    vragenOpties.forEach(n => {
+      const btn = document.createElement('button');
+      btn.className = 'optie-btn' + (n === maxVragen ? ' gekozen' : '');
+      btn.textContent = n + ' vragen';
+      btn.onclick = () => {
+        maxVragen = n;
+        document.querySelectorAll('#vragenKnoppen .optie-btn').forEach(b => b.classList.remove('gekozen'));
+        btn.classList.add('gekozen');
+      };
+      vragenLijst.appendChild(btn);
+    });
+  }
+
+  function startTimer() {
+    // Stop bestaande timer
+    if (timerInterval) clearInterval(timerInterval);
+    const badge = document.getElementById('timerBadge');
+    if (tijdLimietSec === 0) {
+      badge.style.display = 'none';
+      return;
+    }
+    secondenOver = tijdLimietSec;
+    badge.style.display = '';
+    updateTimer();
+    timerInterval = setInterval(() => {
+      secondenOver--;
+      updateTimer();
+      if (secondenOver <= 0) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        // Tijd is op!
+        naarKlaar(true);
+      }
+    }, 1000);
+  }
+
+  function updTimerFormat(s) {
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return m + ':' + (r < 10 ? '0' : '') + r;
+  }
+
+  function updateTimer() {
+    const badge = document.getElementById('timerBadge');
+    document.getElementById('timerTekst').textContent = updTimerFormat(Math.max(0, secondenOver));
+    if (secondenOver <= 30 && secondenOver > 0) {
+      badge.classList.add('alert');
+    } else {
+      badge.classList.remove('alert');
+    }
+  }
+
+  function stopTimer() {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+  }
+
+  function stopUrgentie() {
+    if (urgentieInterval) {
+      clearInterval(urgentieInterval);
+      urgentieInterval = null;
+    }
+    const box = document.getElementById('vraagBox');
+    if (box) {
+      box.classList.remove('urgentie', 'snel', 'medium', 'laat', 'subtle');
+    }
+  }
+
+  function startUrgentie() {
+    stopUrgentie();
+    const box = document.getElementById('vraagBox');
+    if (!box) return;
+    box.classList.add('urgentie', 'snel');
+    // Altijd aan in Bliksem; subtieler in Leren
+    if (spelModus === 'leren') box.classList.add('subtle');
+
+    urgentieInterval = setInterval(() => {
+      const elapsed = Date.now() - vraagStartTijd;
+      const frac = elapsed / FLUENCY_MS;
+      box.classList.remove('snel', 'medium', 'laat');
+      if (frac < 0.5) box.classList.add('snel');
+      else if (frac < 1) box.classList.add('medium');
+      else box.classList.add('laat');
+    }, 80);
+  }
+
+  function naarScherm(nr) {
+    document.querySelectorAll('.scherm').forEach(s => s.classList.remove('active'));
+    document.getElementById('scherm' + nr).classList.add('active');
+    window.scrollTo(0, 0);
+    if (nr === 2) {
+      setTimeout(() => document.getElementById('naamInput').focus(), 200);
+    }
+  }
+
+  function resetFlitsState() {
+    flitsQueue = [];
+    flitsIndex = 0;
+    flitsKen = [];
+    flitsOnbekend = [];
+    totFlitsKen = 0;
+    totFlitsOnbekend = 0;
+  }
+
+  function showFlitsKaart() {
+    if (flitsIndex >= flitsQueue.length) {
+      if (sessieFase === 'oefen-check') {
+        afrondOefenCheck();
+        return;
+      }
+      naarBrug();
+      return;
+    }
+    const f = flitsQueue[flitsIndex];
+    document.getElementById('flitsA').textContent = f.a;
+    document.getElementById('flitsB').textContent = f.b;
+    document.getElementById('flitsProduct').textContent = f.a * f.b;
+    document.getElementById('flitsOver').textContent = flitsIndex + 1;
+    document.getElementById('flitsTotaal').textContent = flitsQueue.length;
+    const pct = flitsQueue.length > 0 ? (flitsIndex / flitsQueue.length) * 100 : 0;
+    document.getElementById('flitsProgress').style.width = pct + '%';
+    // Copy voor oefen-check vs normale flits
+    const topLabel = document.querySelector('#schermFlits .flits-top .label');
+    const hint = document.querySelector('#schermFlits .flits-hint');
+    if (sessieFase === 'oefen-check') {
+      if (topLabel) topLabel.textContent = '🧠 Ken je ze nu?';
+      if (hint) hint.textContent = 'Na het oefenen — weet je dit uit je hoofd?';
+    } else {
+      if (topLabel) topLabel.textContent = '⚡ Flitskaarten';
+      if (hint) hint.textContent = 'Ken je dit uit je hoofd?';
+    }
+    naarScherm('Flits');
+  }
+
+  function flitsAntwoord(kent) {
+    if (sessieFase !== 'flits' && sessieFase !== 'oefen-check') return;
+    if (flitsIndex >= flitsQueue.length) return;
+    const f = flitsQueue[flitsIndex];
+    if (sessieFase === 'oefen-check') {
+      if (kent) checkKen.push({ a: f.a, b: f.b });
+      else checkOnbekend.push({ a: f.a, b: f.b });
+    } else {
+      if (kent) {
+        flitsKen.push({ a: f.a, b: f.b });
+        totFlitsKen++;
+      } else {
+        flitsOnbekend.push({ a: f.a, b: f.b });
+        totFlitsOnbekend++;
+      }
+    }
+    flitsIndex++;
+    // progress na antwoord (kaart afgerond)
+    const pct = flitsQueue.length > 0 ? (flitsIndex / flitsQueue.length) * 100 : 0;
+    document.getElementById('flitsProgress').style.width = pct + '%';
+    showFlitsKaart();
+  }
+
+  function startTrainer() {
+    if (gekozenTafels.size === 0) {
+      alert('Kies eerst minstens 1 tafel in het menu! 🍔');
+      return;
+    }
+    practiceMode = false;
+    stopTimer();
+    stopUrgentie();
+    // Fase 1: flitskaarten over alle geselecteerde tafels (geen timer)
+    sessieFase = 'flits';
+    resetFlitsState();
+    flitsQueue = shuffle(feitenVoorTafels(gekozenTafels));
+    queue = [];
+    startAantal = 0;
+    totGoed = 0;
+    totFout = 0;
+    totSnel = 0;
+    snelStreak = 0;
+    antwoordLog = [];
+    gameStartTijd = Date.now();
+    updateBadges();
+    document.getElementById('progress').style.width = '0%';
+    document.getElementById('flitsProgress').style.width = '0%';
+    showFlitsKaart();
+  }
+
+  function vulBrugLijsten() {
+    const kenEl = document.getElementById('brugKenLijst');
+    const oefEl = document.getElementById('brugOefenLijst');
+    if (kenEl) {
+      kenEl.innerHTML = flitsKen.length
+        ? flitsKen.map(f => '<li>' + f.a + '×' + f.b + '</li>').join('')
+        : '<li style="opacity:0.6">—</li>';
+    }
+    if (oefEl) {
+      oefEl.innerHTML = flitsOnbekend.length
+        ? flitsOnbekend.map(f => '<li>' + f.a + '×' + f.b + '</li>').join('')
+        : '<li style="opacity:0.6">—</li>';
+    }
+    const saveEl = document.getElementById('brugOpgeslagen');
+    if (saveEl) saveEl.textContent = '💾 Opgeslagen voor ' + naam;
+  }
+
+  function naarBrug() {
+    sessieFase = 'brug';
+    // Per-naam localStorage: ken + oefenen bewaren
+    bewaarFlitsVoorNaam(naam);
+    document.getElementById('brugKen').textContent = totFlitsKen;
+    document.getElementById('brugOnbekend').textContent = totFlitsOnbekend;
+    vulBrugLijsten();
+    const cta = document.getElementById('brugCta');
+    if (totFlitsOnbekend === 0) {
+      cta.textContent = 'KLAAR 🏆';
+      cta.onclick = () => naarKlaar(false);
+    } else {
+      cta.textContent = 'START VRAGEN 🚀';
+      cta.onclick = () => startVragenFase();
+    }
+    naarScherm('Brug');
+  }
+
+  function startVragenFase() {
+    // Fase 2: typed vragen alleen over "weet ik niet"
+    sessieFase = 'vragen';
+    practiceMode = false;
+    let feiten = flitsOnbekend.slice();
+    shuffle(feiten);
+    if (feiten.length > maxVragen) {
+      feiten = feiten.slice(0, maxVragen);
+    }
+    queue = feiten.map(f => ({ a: f.a, b: f.b, foutCount: 0, ooitFout: false, slowCount: 0 }));
+    startAantal = queue.length;
+    totGoed = 0;
+    totFout = 0;
+    totSnel = 0;
+    snelStreak = 0;
+    antwoordLog = [];
+    gameStartTijd = Date.now(); // timer/totaaltijd vanaf typed fase
+    updateBadges();
+    document.getElementById('progress').style.width = '0%';
+    naarScherm(3);
+    startTimer();
+    volgendeVraag();
+  }
+
+  function updateBadges() {
+    const beantwoord = startAantal - queue.length;
+    document.getElementById('over').textContent = beantwoord;
+    document.getElementById('overTotaal').textContent = startAantal;
+    document.getElementById('goedCt').textContent = totGoed;
+    document.getElementById('foutCt').textContent = totFout;
+    document.getElementById('snelCt').textContent = totSnel;
+    const pct = startAantal > 0 ? (beantwoord / startAantal) * 100 : 0;
+    document.getElementById('progress').style.width = pct + '%';
+  }
+
+  function retryAntwoord() {
+    huidigAntwoord = '';
+    antwEl.className = 'antwoord-display placeholder';
+    antwEl.textContent = '?';
+    document.getElementById('retryBtn').style.display = 'none';
+    document.getElementById('checkKnop').textContent = '✓';
+    document.getElementById('checkKnop').className = 'num-btn check';
+    fbEl.className = 'feedback-box empty';
+    document.getElementById('tipBox').style.display = 'none';
+    vraagStartTijd = Date.now();
+    wachten = false;
+    foutWachten = false;
+    startUrgentie();
+  }
+
+  function volgendeVraag() {
+    wachten = false;
+    foutWachten = false;
+    if (queue.length === 0) {
+      // Na chunk-oefenen: eerst know/don't-know check op die sommen
+      if (practiceMode && practiceChunk.length > 0) {
+        startOefenCheck();
+        return;
+      }
+      naarKlaar();
+      return;
+    }
+    huidigeSom = queue[0];
+    document.getElementById('a').textContent = huidigeSom.a;
+    document.getElementById('b').textContent = huidigeSom.b;
+    huidigAntwoord = '';
+    updateDisplay();
+    antwEl.className = 'antwoord-display placeholder';
+    fbEl.className = 'feedback-box empty';
+    document.getElementById('checkKnop').textContent = '✓';
+    document.getElementById('checkKnop').className = 'num-btn check';
+    document.getElementById('tipBox').style.display = 'none';
+    document.getElementById('retryBtn').style.display = 'none';
+    vraagStartTijd = Date.now();
+    startUrgentie();
+    updateBadges();
+  }
+
+  function updateDisplay() {
+    if (huidigAntwoord === '') {
+      antwEl.textContent = '?';
+      antwEl.classList.add('placeholder');
+    } else {
+      antwEl.textContent = huidigAntwoord;
+      antwEl.classList.remove('placeholder');
+    }
+  }
+
+  function typCijfer(d) {
+    if (wachten) return;
+    if (huidigAntwoord.length < 4) {
+      huidigAntwoord += d;
+      updateDisplay();
+      antwEl.className = 'antwoord-display';
+    }
+  }
+
+  function wisCijfer() {
+    if (wachten) return;
+    huidigAntwoord = huidigAntwoord.slice(0, -1);
+    updateDisplay();
+  }
+
+  let foutWachten = false; // true = wachten na fout (retry), false = wachten na goed (volgende)
+
+  function softRequeue(som) {
+    // Eerste keer vooraan; herhaald iets later zodat het geen eindeloze loop is
+    if ((som.slowCount || 0) <= 1) {
+      queue.unshift(som);
+    } else if (queue.length >= 1) {
+      queue.splice(1, 0, som);
+    } else {
+      queue.push(som);
+    }
+  }
+
+  function check() {
+    if (wachten) {
+      if (foutWachten) {
+        retryAntwoord();
+      } else {
+        volgendeVraag();
+      }
+      return;
+    }
+    if (huidigAntwoord === '') {
+      fbEl.className = 'feedback-box opnieuw';
+      fbEl.textContent = 'Druk eerst op cijfers! 😉';
+      return;
+    }
+    const ans = parseInt(huidigAntwoord);
+    const juist = huidigeSom.a * huidigeSom.b;
+    const tijdMs = Date.now() - vraagStartTijd;
+    const snel = tijdMs < FLUENCY_MS;
+    stopUrgentie(); // stop ring zodra er is ingediend
+
+    if (ans === juist) {
+      // GOED — snel = meesterschap, traag = soft fail (terug in queue)
+      antwoordLog.push({ a: huidigeSom.a, b: huidigeSom.b, tijdMs, goed: true, snel });
+      totGoed++;
+      antwEl.className = 'antwoord-display goed-vlash';
+      fbEl.className = 'feedback-box goed';
+
+      if (snel) {
+        // ⚡ Snel goed: volledige success — uit de queue
+        totSnel++;
+        snelStreak++;
+        const snelleLof = ['⚡ Bliksem!', '⚡ Uit het hoofd!', '⚡ SUPER snel!', '⚡ YES!', '⚡ KNAP!'];
+        let lofTekst = snelleLof[Math.floor(Math.random() * snelleLof.length)];
+        if (snelStreak >= 2) lofTekst += ' (' + snelStreak + ' op rij!)';
+        fbEl.textContent = lofTekst + ' ' + huidigeSom.a + ' × ' + huidigeSom.b + ' = ' + juist;
+        queue.shift();
+      } else {
+        // 👍 Traag goed: telt als goed, maar nog niet meester
+        snelStreak = 0;
+        huidigeSom.slowCount = (huidigeSom.slowCount || 0) + 1;
+        fbEl.textContent = '👍 Goed, nog sneller! ' + huidigeSom.a + ' × ' + huidigeSom.b + ' = ' + juist;
+        const som = queue.shift();
+        if (som.slowCount >= SLOW_ACCEPT_AFTER) {
+          // Cap: na genoeg trage goeds toch door (sessie kan eindigen)
+          // som blijft uit de queue; log heeft al snel:false
+        } else {
+          softRequeue(som);
+        }
+      }
+
+      updateBadges();
+      wachten = true;
+      foutWachten = false;
+      document.getElementById('checkKnop').textContent = '➡️';
+      document.getElementById('checkKnop').className = 'num-btn check volgende';
+      setTimeout(() => { if (wachten) volgendeVraag(); }, 900);
+    } else {
+      // FOUT!
+      antwoordLog.push({ a: huidigeSom.a, b: huidigeSom.b, tijdMs, goed: false, snel: false });
+      snelStreak = 0;
+      if (!huidigeSom.ooitFout) {
+        huidigeSom.ooitFout = true;
+        totFout++;
+      }
+      huidigeSom.foutCount++;
+      antwEl.className = 'antwoord-display fout-vlash';
+
+      // 💥 EXPLOSIE! Trigger damage effect
+      triggerExplosie();
+
+      // Show retry button after animation
+      setTimeout(() => {
+        antwEl.className = 'antwoord-display fout-wacht';
+        document.getElementById('retryBtn').style.display = '';
+      }, 450);
+
+      // 💡 Tips alleen in Leren-modus (niet in Bliksem)
+      if (spelModus === 'leren') {
+        document.getElementById('tipTekst').innerHTML = genereerTip(huidigeSom.a, huidigeSom.b);
+        document.getElementById('tipBox').style.display = 'block';
+        // Scroll tip in beeld
+        setTimeout(() => {
+          document.getElementById('tipBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 100);
+      } else {
+        document.getElementById('tipBox').style.display = 'none';
+      }
+
+      // Pak deze som uit queue, plaats hem terug
+      const som = queue.shift();
+      if (som.foutCount === 1) {
+        queue.unshift(som);
+        fbEl.className = 'feedback-box fout';
+        fbEl.textContent = 'Bijna! ' + som.a + ' × ' + som.b + ' = ' + juist;
+      } else {
+        if (queue.length >= 1) {
+          queue.splice(1, 0, som);
+        } else {
+          queue.push(som);
+        }
+        fbEl.className = 'feedback-box opnieuw';
+        fbEl.textContent = '🔄 ' + som.a + ' × ' + som.b + ' = ' + juist + ' — komt zo terug!';
+      }
+
+      updateBadges();
+      wachten = true;
+      foutWachten = true;
+      document.getElementById('checkKnop').textContent = '➡️';
+      document.getElementById('checkKnop').className = 'num-btn check volgende';
+    }
+  }
+
+  function naarKlaar(tijdOp) {
+    stopTimer();
+    stopUrgentie();
+    sessieFase = null;
+    document.getElementById('klaarNaam').textContent = naam + ' is een tafel-held! 🦸';
+    document.getElementById('totGoed').textContent = totGoed;
+    document.getElementById('totFout').textContent = totFout;
+    document.getElementById('totSnelStat').textContent = totSnel;
+
+    // Flits-samenvatting (normale flits of oefen-check na chunk)
+    const flitsSam = document.getElementById('flitsSamenvatting');
+    if (totFlitsKen + totFlitsOnbekend > 0) {
+      flitsSam.style.display = '';
+      if (practiceMode && practiceChunk.length > 0) {
+        flitsSam.textContent = '🧠 Check na oefenen: ' + totFlitsKen + ' ken ik · ' + totFlitsOnbekend + ' nog oefenen'
+          + ' · nog ' + practiceList.length + ' in de lijst';
+      } else {
+        flitsSam.textContent = '⚡ Flits: ' + totFlitsKen + ' ken ik · ' + totFlitsOnbekend + ' oefenen';
+      }
+    } else {
+      flitsSam.style.display = 'none';
+      flitsSam.textContent = '';
+    }
+
+    // Totale tijd berekenen
+    const totaalMs = gameStartTijd ? (Date.now() - gameStartTijd) : 0;
+    const totaalSec = Math.floor(totaalMs / 1000);
+    const min = Math.floor(totaalSec / 60);
+    const sec = totaalSec % 60;
+    document.getElementById('totTijd').textContent = min + ':' + (sec < 10 ? '0' : '') + sec;
+
+    const flitsPerfect = (totFlitsKen + totFlitsOnbekend > 0) && totFlitsOnbekend === 0 && totGoed === 0 && totFout === 0;
+    if (tijdOp) {
+      document.getElementById('klaarTitel').textContent = '⏰ TIJD IS OP!';
+    } else if (flitsPerfect) {
+      document.getElementById('klaarTitel').textContent = '🦸 ALLES GEKEND!';
+    } else if (totFout === 0 && totGoed > 0 && totSnel === totGoed) {
+      document.getElementById('klaarTitel').textContent = '⚡ BLIKSEM PERFECT!';
+    } else if (totFout === 0 && totGoed > 0) {
+      document.getElementById('klaarTitel').textContent = '🏆 PERFECT!';
+    } else if (totSnel > 0 && totSnel >= totGoed * 0.7) {
+      document.getElementById('klaarTitel').textContent = '⚡ SUPER SNEL!';
+    } else if (totFout <= 3 && (totGoed > 0 || totFlitsKen > 0)) {
+      document.getElementById('klaarTitel').textContent = '⭐ SUPER!';
+    } else {
+      document.getElementById('klaarTitel').textContent = '💪 GEHAALD!';
+    }
+
+    // Practice-lijst: bias op !snel || !goed (nog niet uit het hoofd)
+    // Per unieke som: bewaar de "slechtste" poging (fout > traag > snel; dan langste tijd)
+    function needPractice(r) { return !r.snel || !r.goed; }
+    function worstScore(r) { return (!r.goed ? 2 : 0) + (!r.snel ? 1 : 0); }
+    const perSom = {};
+    antwoordLog.forEach(rec => {
+      const key = rec.a + 'x' + rec.b;
+      const bestaand = perSom[key];
+      if (!bestaand) {
+        perSom[key] = rec;
+        return;
+      }
+      const sNew = worstScore(rec);
+      const sOld = worstScore(bestaand);
+      if (sNew > sOld || (sNew === sOld && rec.tijdMs > bestaand.tijdMs)) {
+        perSom[key] = rec;
+      }
+    });
+    const alle = Object.values(perSom);
+    // Prefer facts that still need automatic recall; fall back to slowest if everything was fast+correct
+    const need = alle.filter(needPractice);
+    const bron = need.length > 0 ? need : alle;
+    const lijst = bron.slice().sort((x, y) => {
+      const nY = needPractice(y) ? 1 : 0;
+      const nX = needPractice(x) ? 1 : 0;
+      if (nY !== nX) return nY - nX;
+      return y.tijdMs - x.tijdMs;
+    });
+    const top = lijst.slice(0, Math.min(8, lijst.length));
+
+    if (practiceMode) {
+      // Chunk-oefening: practiceList is al gemerged in afrondOefenCheck — niet overschrijven met top-8
+      document.getElementById('practiceBtn').style.display = (practiceList.length > 0) ? '' : 'none';
+      if (top.length > 0 && need.length > 0) {
+        document.getElementById('traagSectie').style.display = '';
+        const lijstEl = document.getElementById('traagLijst');
+        lijstEl.innerHTML = '';
+        top.forEach((rec, idx) => {
+          const rij = document.createElement('div');
+          rij.className = 'traag-rij';
+          const secT = (rec.tijdMs / 1000).toFixed(1);
+          const traag = needPractice(rec);
+          const foutMark = rec.goed ? (rec.snel ? '' : ' 🐢') : ' ❌';
+          rij.innerHTML =
+            '<div class="traag-rang">#' + (idx + 1) + '</div>' +
+            '<div class="traag-som">' + rec.a + ' × ' + rec.b + ' = <span class="ans">' + (rec.a * rec.b) + '</span>' + foutMark + '</div>' +
+            '<div class="traag-tijd' + (traag ? ' slow' : '') + (!rec.goed ? ' fout-icon' : '') + '">' + secT + 's</div>';
+          lijstEl.appendChild(rij);
+        });
+      } else {
+        document.getElementById('traagSectie').style.display = 'none';
+      }
+    } else if (top.length > 0 && need.length > 0) {
+      // Bewaar deze top als practice list per naam (shape blijft [{a,b}])
+      practiceList = top.map(rec => ({ a: rec.a, b: rec.b }));
+      bewaarProfielPatch(naam, { practiceList: practiceList });
+      document.getElementById('practiceBtn').style.display = '';
+
+      document.getElementById('traagSectie').style.display = '';
+      const lijstEl = document.getElementById('traagLijst');
+      lijstEl.innerHTML = '';
+      top.forEach((rec, idx) => {
+        const rij = document.createElement('div');
+        rij.className = 'traag-rij';
+        const secT = (rec.tijdMs / 1000).toFixed(1);
+        const traag = needPractice(rec);
+        const foutMark = rec.goed ? (rec.snel ? '' : ' 🐢') : ' ❌';
+        rij.innerHTML =
+          '<div class="traag-rang">#' + (idx + 1) + '</div>' +
+          '<div class="traag-som">' + rec.a + ' × ' + rec.b + ' = <span class="ans">' + (rec.a * rec.b) + '</span>' + foutMark + '</div>' +
+          '<div class="traag-tijd' + (traag ? ' slow' : '') + (!rec.goed ? ' fout-icon' : '') + '">' + secT + 's</div>';
+        lijstEl.appendChild(rij);
+      });
+    } else {
+      // Alles uit het hoofd — geen oefenlijst tonen; vorige practiceList blijft intact
+      document.getElementById('traagSectie').style.display = 'none';
+      document.getElementById('practiceBtn').style.display = (practiceList.length > 0 || oefenBronLijst().length > 0) ? '' : 'none';
+    }
+
+    naarScherm(4);
+  }
+
+  function opnieuw() {
+    stopTimer();
+    stopUrgentie();
+    practiceMode = false;
+    practiceChunk = [];
+    sessieFase = null;
+    laadProfiel(naam);
+    document.getElementById('practiceShortcut').style.display =
+      (practiceList.length > 0 || oefenBronLijst().length > 0) ? '' : 'none';
+    naarScherm('2b');
+  }
+
+  function toonOefenKeuze() {
+    // Herlaad profiel zodat oefenBron actueel is
+    laadProfiel(naam);
+    oefenBron = oefenBronLijst();
+    if (oefenBron.length === 0) {
+      alert('Nog geen oefenlijst. Doe eerst een flits-ronde! ⚡');
+      return;
+    }
+    // Snapshot voor latere merge (niet wissen tijdens oefenen)
+    opgeslagenKen = flitsKen.map(f => ({ a: f.a, b: f.b }));
+    opgeslagenOnbekend = flitsOnbekend.map(f => ({ a: f.a, b: f.b }));
+    if (opgeslagenOnbekend.length === 0 && oefenBron.length > 0) {
+      opgeslagenOnbekend = oefenBron.map(f => ({ a: f.a, b: f.b }));
+    }
+
+    sessieFase = 'oefen-keuze';
+    // Default chunk: 3, begrensd tot beschikbare sommen
+    const opts = [3, 5].filter(n => n <= oefenBron.length);
+    if (oefenBron.length > 0 && opts.indexOf(oefenBron.length) === -1 && oefenBron.length !== 3 && oefenBron.length !== 5) {
+      // "alles" knop als er bv. 4 of 2 over zijn, of meer dan 5
+      if (oefenBron.length < 3) opts.unshift(oefenBron.length);
+      else if (oefenBron.length > 5) opts.push(Math.min(8, oefenBron.length));
+      else opts.push(oefenBron.length);
+    }
+    if (opts.length === 0) opts.push(oefenBron.length);
+    if (opts.indexOf(practiceChunkSize) === -1) {
+      practiceChunkSize = opts[0];
+    }
+    practiceChunkSize = Math.min(practiceChunkSize, oefenBron.length);
+
+    document.getElementById('oefenKeuzeInfo').textContent =
+      'Je hebt ' + oefenBron.length + ' som' + (oefenBron.length === 1 ? '' : 'men') + ' om te oefenen';
+
+    const knoppen = document.getElementById('oefenAantalKnoppen');
+    knoppen.innerHTML = '';
+    opts.forEach(n => {
+      const btn = document.createElement('button');
+      btn.className = 'optie-btn' + (n === practiceChunkSize ? ' gekozen' : '');
+      btn.textContent = n === oefenBron.length && n > 5 ? 'Alle ' + n : n + ' sommen';
+      btn.onclick = () => {
+        practiceChunkSize = n;
+        knoppen.querySelectorAll('.optie-btn').forEach(b => b.classList.remove('gekozen'));
+        btn.classList.add('gekozen');
+        vulOefenChunkPreview();
+      };
+      knoppen.appendChild(btn);
+    });
+    vulOefenChunkPreview();
+    naarScherm('OefenKeuze');
+  }
+
+  function vulOefenChunkPreview() {
+    const n = Math.min(practiceChunkSize, oefenBron.length);
+    const chunk = oefenBron.slice(0, n);
+    const ul = document.getElementById('oefenChunkLijst');
+    if (ul) {
+      ul.innerHTML = chunk.length
+        ? chunk.map(f => '<li>' + f.a + '×' + f.b + '</li>').join('')
+        : '<li style="opacity:0.6">—</li>';
+    }
+    const startBtn = document.getElementById('oefenStartBtn');
+    if (startBtn) {
+      startBtn.textContent = 'START ' + n + ' SOMMEN (3×) 🚀';
+      startBtn.disabled = chunk.length === 0;
+    }
+  }
+
+  function startPracticeMetChunk() {
+    if (!oefenBron.length) {
+      oefenBron = oefenBronLijst();
+    }
+    const n = Math.min(practiceChunkSize, oefenBron.length);
+    if (n <= 0) {
+      alert('Geen sommen om te oefenen!');
+      return;
+    }
+    practiceChunk = oefenBron.slice(0, n).map(f => ({ a: f.a, b: f.b }));
+    // Snapshots bewaren als toonOefenKeuze overgeslagen werd
+    if (!opgeslagenOnbekend.length && flitsOnbekend.length) {
+      opgeslagenKen = flitsKen.map(f => ({ a: f.a, b: f.b }));
+      opgeslagenOnbekend = flitsOnbekend.map(f => ({ a: f.a, b: f.b }));
+    }
+
+    practiceMode = true;
+    sessieFase = 'vragen';
+    checkKen = [];
+    checkOnbekend = [];
+    stopTimer();
+    stopUrgentie();
+    queue = bouwPracticeQueue(practiceChunk);
+    startAantal = queue.length;
+    totGoed = 0;
+    totFout = 0;
+    totSnel = 0;
+    snelStreak = 0;
+    // Geen flits-stats wissen voor end screen tot na check
+    totFlitsKen = 0;
+    totFlitsOnbekend = 0;
+    antwoordLog = [];
+    gameStartTijd = Date.now();
+    updateBadges();
+    document.getElementById('progress').style.width = '0%';
+    naarScherm(3);
+    stopTimer();
+    document.getElementById('timerBadge').style.display = 'none';
+    volgendeVraag();
+  }
+
+  // Compat: oude knopnaam / aanroepen
+  function startPractice() {
+    toonOefenKeuze();
+  }
+
+  function startOefenCheck() {
+    // Na typed oefenen: flits know/don't-know op dezelfde chunk
+    stopTimer();
+    stopUrgentie();
+    sessieFase = 'oefen-check';
+    checkKen = [];
+    checkOnbekend = [];
+    flitsQueue = shuffle(practiceChunk.map(f => ({ a: f.a, b: f.b })));
+    flitsIndex = 0;
+    document.getElementById('flitsProgress').style.width = '0%';
+    showFlitsKaart();
+  }
+
+  function afrondOefenCheck() {
+    // Merge check-resultaat in opgeslagen ken/onbekend voor deze naam
+    const chunkKeys = {};
+    practiceChunk.forEach(f => { chunkKeys[somKey(f)] = true; });
+
+    const kenMap = {};
+    opgeslagenKen.forEach(f => { kenMap[somKey(f)] = { a: f.a, b: f.b }; });
+    const onbMap = {};
+    opgeslagenOnbekend.forEach(f => { onbMap[somKey(f)] = { a: f.a, b: f.b }; });
+
+    // Haal geoefende sommen uit beide buckets
+    Object.keys(chunkKeys).forEach(k => {
+      delete kenMap[k];
+      delete onbMap[k];
+    });
+
+    // Check-resultaat terugzetten
+    checkKen.forEach(f => {
+      const k = somKey(f);
+      kenMap[k] = { a: f.a, b: f.b };
+      delete onbMap[k];
+    });
+    checkOnbekend.forEach(f => {
+      const k = somKey(f);
+      onbMap[k] = { a: f.a, b: f.b };
+      delete kenMap[k];
+    });
+
+    const nieuweKen = Object.keys(kenMap).map(k => kenMap[k]);
+    const nieuweOnbekend = Object.keys(onbMap).map(k => onbMap[k]);
+
+    flitsKen = nieuweKen;
+    flitsOnbekend = nieuweOnbekend;
+    // End-screen toont check van DEZE ronde
+    totFlitsKen = checkKen.length;
+    totFlitsOnbekend = checkOnbekend.length;
+
+    bewaarProfielPatch(naam, {
+      flits: {
+        when: new Date().toISOString(),
+        ken: nieuweKen,
+        onbekend: nieuweOnbekend,
+        counts: { ken: nieuweKen.length, onbekend: nieuweOnbekend.length }
+      },
+      practiceList: nieuweOnbekend
+    });
+    practiceList = nieuweOnbekend.map(f => ({ a: f.a, b: f.b }));
+
+    naarKlaar(false);
+  }
+
+  function restartTrainer() {
+    toggleMenu();
+    stopTimer();
+    stopUrgentie();
+    startTrainer();
+  }
+
+  function stopTrainer() {
+    toggleMenu();
+    stopTimer();
+    stopUrgentie();
+    naarKlaar(false);
+  }
+
+  // NUMPAD event handlers
+  // 📳 Haptic feedback
+  function haptic(ms) {
+    if (navigator.vibrate) navigator.vibrate(ms || 8);
+  }
+
+  document.querySelectorAll('.num-btn[data-digit]').forEach(btn => {
+    const handler = (e) => {
+      e.preventDefault();
+      haptic(8);
+      typCijfer(btn.dataset.digit);
+    };
+    btn.addEventListener('pointerdown', handler);
+  });
+  const wisHandler = (e) => { e.preventDefault(); haptic(12); wisCijfer(); };
+  document.getElementById('wisBtn').addEventListener('pointerdown', wisHandler);
+  const checkHandler = (e) => { e.preventDefault(); haptic(10); check(); };
+  document.getElementById('checkKnop').addEventListener('pointerdown', checkHandler);
+  const retryHandler = (e) => { e.preventDefault(); haptic(10); retryAntwoord(); };
+  document.getElementById('retryBtn').addEventListener('pointerdown', retryHandler);
+
+  // Hardware toetsenbord support (desktop)
+  document.addEventListener('keydown', (e) => {
+    if (!document.getElementById('scherm3').classList.contains('active')) return;
+    if (e.key >= '0' && e.key <= '9') { haptic(8); typCijfer(e.key); }
+    else if (e.key === 'Backspace' || e.key === 'Delete') { haptic(12); wisCijfer(); }
+    else if (e.key === 'Enter') { haptic(10); check(); }
+  });
+
+  // Naam input enter
+  document.getElementById('naamInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') naarInstellingen();
+  });
+
+  // BURGER MENU
+  function toggleMenu() {
+    const open = document.getElementById('menuPanel').classList.toggle('open');
+    document.getElementById('menuOverlay').classList.toggle('open', open);
+  }
+
+  function bouwCheckboxes() {
+    const lijst = document.getElementById('checkboxLijst');
+    lijst.innerHTML = '';
+    [2,3,4,5,6,7,8,9,11,12].forEach(i => {
+      const item = document.createElement('div');
+      item.className = 'check-item' + (gekozenTafels.has(i) ? ' checked' : '');
+      item.innerHTML = '<div class="check-box"></div><span>Tafel van ' + i + '</span>';
+      item.onclick = () => {
+        if (gekozenTafels.has(i)) gekozenTafels.delete(i);
+        else gekozenTafels.add(i);
+        item.classList.toggle('checked');
+      };
+      lijst.appendChild(item);
+    });
+  }
+
+  function kiesAlles() {
+    gekozenTafels = new Set([2,3,4,5,6,7,8,9,11,12]);
+    bouwCheckboxes();
+  }
+
+  function kiesNiets() {
+    gekozenTafels = new Set();
+    bouwCheckboxes();
+  }
+
+</script>
+
+</body>
+</html>
